@@ -58,7 +58,12 @@ static int32_t Script_GetBuildInfo(lua_State* L) {
     lua_pushstring(L, FrameScript_GetText("VERSION", -1, GENDER_NOT_APPLICABLE));
     lua_pushstring(L, FrameScript_GetText("RELEASE_BUILD", -1, GENDER_NOT_APPLICABLE));
     lua_pushstring(L, CLIENT_NAME " " WAYSTONE_BUILD_STRING);
+#ifdef WAYSTONE_COMMIT_HIDDEN
+    // TBV: release builds show the game version where the git commit would be (see WAYSTONE_SHOW_COMMIT).
+    lua_pushstring(L, GAME_VERSION);
+#else
     lua_pushstring(L, WAYSTONE_COMMIT);
+#endif
     lua_pushstring(L, WAYSTONE_DATE);
     return 5;
 }

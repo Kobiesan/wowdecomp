@@ -197,7 +197,12 @@ static void ReportBuild(FILE* file) {
     OsGetVersionString(os, sizeof(os));
 
     fprintf(file, "[build]\n");
+#ifdef WAYSTONE_COMMIT_HIDDEN
+    // TBV: no commit hash in builds given to players (see WAYSTONE_SHOW_COMMIT); the build number identifies it.
+    fprintf(file, "  client          " CLIENT_NAME " " WAYSTONE_BUILD_STRING ", " GAME_VERSION " (" GAME_BUILD_STRING "), %s\n", sizeof(void*) == 8 ? "x64" : "x86");
+#else
     fprintf(file, "  client          " CLIENT_NAME " " WAYSTONE_BUILD_STRING " (" WAYSTONE_COMMIT "), " GAME_VERSION " (" GAME_BUILD_STRING "), %s\n", sizeof(void*) == 8 ? "x64" : "x86");
+#endif
     fprintf(file, "  compiled        %s %s\n", __DATE__, __TIME__);
 #ifdef DISABLE_SIGNATURE_CHECKS
     fprintf(file, "  signature check OFF (built with WOWDECOMP_DISABLE_SIGNATURE_CHECKS: modified MPQ files and interface files load)\n");

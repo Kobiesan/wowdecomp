@@ -1,6 +1,7 @@
 # Writes WaystoneVersion.h from git: the build number is the commit count of HEAD, so every new commit gets a higher
 # number and the same commit always gets the same number. The file is only rewritten when a value changes.
-# Usage: cmake -DSOURCE_DIR=<repo> -DOUTPUT=<header> -P GenerateWaystoneVersion.cmake
+# Usage: cmake -DSOURCE_DIR=<repo> -DOUTPUT=<header> [-DSHOW_COMMIT=ON] -P GenerateWaystoneVersion.cmake
+# TBV: without SHOW_COMMIT the commit hash is not written at all (WAYSTONE_COMMIT_HIDDEN), so it is not in the exe.
 
 set(WAYSTONE_BUILD 0)
 set(WAYSTONE_COMMIT "unknown")
@@ -49,12 +50,18 @@ if (GIT_FOUND)
     endif ()
 endif ()
 
+if (SHOW_COMMIT)
+    set(commit_lines "#define WAYSTONE_COMMIT \"${WAYSTONE_COMMIT}\"")
+else ()
+    set(commit_lines "#define WAYSTONE_COMMIT_HIDDEN 1\n#define WAYSTONE_COMMIT \"\"")
+endif ()
+
 set(content "#ifndef WAYSTONE_VERSION_H
 #define WAYSTONE_VERSION_H
 
 #define WAYSTONE_BUILD ${WAYSTONE_BUILD}
 #define WAYSTONE_BUILD_STRING \"${WAYSTONE_BUILD}\"
-#define WAYSTONE_COMMIT \"${WAYSTONE_COMMIT}\"
+${commit_lines}
 #define WAYSTONE_DATE \"${WAYSTONE_DATE}\"
 
 #endif

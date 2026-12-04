@@ -39,6 +39,13 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
+# TBV: strip this source folder from __FILE__ paths, so the shipped exe does not carry the
+# developer's folder layout (asserts and error text keep the path relative to the repo).
+if (MSVC)
+    file(TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}" WOWDECOMP_NATIVE_SOURCE_DIR)
+    add_compile_options("/d1trimfile:${WOWDECOMP_NATIVE_SOURCE_DIR}")
+endif ()
+
 add_compile_definitions(
     WIN32
     _WINDOWS
@@ -57,9 +64,12 @@ endif ()
 
 # Game identity (build 12340, version 3.3.5, client name) lives in GameVersion.h at the repository root.
 # WaystoneVersion.h is regenerated from git on every build; the login screen shows its build number.
+# TBV: the git commit hash is left out unless WAYSTONE_SHOW_COMMIT is ON: shown on the login screen it can be
+# searched on GitHub. Off for builds given to players; turn it on for private dev builds.
+option(WAYSTONE_SHOW_COMMIT "Show the git commit hash on the login screen and in bug reports" OFF)
 set(WAYSTONE_VERSION_HEADER ${CMAKE_BINARY_DIR}/generated/WaystoneVersion.h)
 add_custom_target(WaystoneVersion
-    COMMAND ${CMAKE_COMMAND} -DSOURCE_DIR=${CMAKE_SOURCE_DIR} -DOUTPUT=${WAYSTONE_VERSION_HEADER} -P ${CMAKE_SOURCE_DIR}/cmake/GenerateWaystoneVersion.cmake
+    COMMAND ${CMAKE_COMMAND} -DSOURCE_DIR=${CMAKE_SOURCE_DIR} -DOUTPUT=${WAYSTONE_VERSION_HEADER} -DSHOW_COMMIT=${WAYSTONE_SHOW_COMMIT} -P ${CMAKE_SOURCE_DIR}/cmake/GenerateWaystoneVersion.cmake
     BYPRODUCTS ${WAYSTONE_VERSION_HEADER}
     VERBATIM
 )
