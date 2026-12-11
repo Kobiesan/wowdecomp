@@ -1839,7 +1839,11 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
 
             M2Material* material = &data->m_materials[batch->m_materialIndex];
             int32_t projected = (batch->m_flags & 4) && this->m_projectTextureCallback;
-            M2Material* baseMaterial = batch->m_materialLayer ? &data->m_materials[batch->m_materialIndex - batch->m_materialLayer] : material;
+            // TBV: a skin whose layer is larger than its material index made this index wrap to
+            // ~4 billion, which the 32-bit client survived but x64 crashes on (male Naga robes).
+            // Fall back to the batch's own material instead.
+            uint32_t baseIndex = batch->m_materialLayer <= batch->m_materialIndex ? batch->m_materialIndex - batch->m_materialLayer : batch->m_materialIndex;
+            M2Material* baseMaterial = batch->m_materialLayer ? &data->m_materials[baseIndex] : material;
             int32_t transparent = baseMaterial->m_blendMode > M2BLEND_ALPHA_KEY || alpha < 0.99998999f;
             CShaderEffect* effect = optimized ? model->m_optGeo->m_effects[i] : model->m_shared->m_effects[i];
 

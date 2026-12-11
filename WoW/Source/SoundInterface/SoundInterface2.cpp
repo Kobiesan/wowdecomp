@@ -1493,6 +1493,22 @@ int32_t SI2::GetChunkLocation(int32_t* mapId, int32_t* chunkX, int32_t* chunkY, 
 // OFFSET: 0x004CDA20
 void SI2::DK_GetPlayerFilterName(CGUnit_C* unit, char* name, uint32_t size) {
     uint8_t race = unit->m_unit->m_unitFieldBytes0[0];
+    // TBV: s_raceFileNames only covers the stock races 1-11. A custom race (High Elf 12,
+    // Naga 13, Ogre 22/23) read past its end, and x64 crashed formatting that pointer
+    // (any High Elf/Naga Death Knight on an emote, wound or vocal error sound). High Elf
+    // uses the Blood Elf DK voice filter; other unknown races get none (no filter matches
+    // an empty name, see DSP_AttachCustomDspChain).
+    const uint8_t TBV_RACE_HIGH_ELF = 12;
+    const uint8_t TBV_RACE_BLOOD_ELF = 10;
+    if (race == TBV_RACE_HIGH_ELF) {
+        race = TBV_RACE_BLOOD_ELF;
+    }
+    if (race == 0 || race >= sizeof(s_raceFileNames) / sizeof(s_raceFileNames[0])) {
+        if (size) {
+            name[0] = '\0';
+        }
+        return;
+    }
     SStrPrintf(name, size, "Death Knight %s %s", s_raceFileNames[race], unit->m_unit->m_unitFieldBytes0[2] ? "Female" : "Male");
 }
 

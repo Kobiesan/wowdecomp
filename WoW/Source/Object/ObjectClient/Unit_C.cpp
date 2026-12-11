@@ -11891,7 +11891,14 @@ bool CGUnit_C::CanCooperate(const CGUnit_C* unit) const {
     FactionTemplateRec* theirs = g_factionTemplateDB.GetRecord(unit->m_unit->m_unitFieldFactiontemplate);
 
     if (mine && theirs && mine->m_factionGroup != theirs->m_factionGroup) {
-        return false;
+        // TBV: the realm allows every cross-faction interaction (AllowTwoSide.*), so players of
+        // different faction groups (Alliance 3, Horde 5, neutral Goblin/Naga 1) cooperate:
+        // Trade, Whisper and Follow appear in their menus. Non-player units keep the stock rule.
+        bool bothPlayers = (this->m_obj->m_type & TYPE_PLAYER) && (unit->m_obj->m_type & TYPE_PLAYER);
+
+        if (!bothPlayers) {
+            return false;
+        }
     }
 
     return !this->CanAttack(unit);
